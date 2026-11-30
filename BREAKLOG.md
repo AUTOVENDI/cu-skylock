@@ -16,8 +16,8 @@ crates, on a newer Copper.
 
 ## Status of what was reported upstream
 
-As of 2026-11-26. The entries below stand as they were written; this table says what became
-of them.
+As of 2026-11-30. The entries below stand as they were written; this table says what became
+of them. This repository uses Copper `63f44b2`.
 
 | Entry | Reported as | State |
 |---|---|---|
@@ -32,13 +32,13 @@ of them.
 | Ctrl+C in the app's first seconds kills it before it closes its log | [#1682](https://github.com/copper-project/copper-rs/issues/1682) | Open |
 | The camera's start-up burst of old frames passes as live (`tov` is the pop time) | [#1683](https://github.com/copper-project/copper-rs/issues/1683) | Open |
 | The source's `debug!` line on every pass without a frame | [#1684](https://github.com/copper-project/copper-rs/issues/1684) | Open |
-| Each run takes 1 GB of disk: log slabs are not sparse on NTFS | [#1685](https://github.com/copper-project/copper-rs/issues/1685) | Open |
-| `gen_cumsgs!` can't resolve the pose example's message path | [#1686](https://github.com/copper-project/copper-rs/issues/1686) | Open |
+| Each run takes 1 GB of disk: log slabs are not sparse on NTFS | [#1685](https://github.com/copper-project/copper-rs/issues/1685) | Fixed by [#1735](https://github.com/copper-project/copper-rs/pull/1735), after `63f44b2` |
+| `gen_cumsgs!` can't resolve the pose example's message path | [#1686](https://github.com/copper-project/copper-rs/issues/1686) | Open. [#1721](https://github.com/copper-project/copper-rs/pull/1721) was closed in favour of [#1732](https://github.com/copper-project/copper-rs/pull/1732), merged after `63f44b2` |
 | `log-stats` per-edge bytes count memory, not log bytes | [#1687](https://github.com/copper-project/copper-rs/issues/1687) | Open |
-| A `CuArrayVec` payload needs a hint to derive `Decode`, and has no `len` | [#1688](https://github.com/copper-project/copper-rs/issues/1688) | Open |
+| A `CuArrayVec` payload needs a hint to derive `Decode`, and has no `len` | [#1688](https://github.com/copper-project/copper-rs/issues/1688) | Fixed by [#1722](https://github.com/copper-project/copper-rs/pull/1722), in `63f44b2` |
 | `cu-human-pose`: the silent CPU fallback, each frame logged twice, the viewer's memory | [#1689](https://github.com/copper-project/copper-rs/issues/1689) | Open |
 | The skill-drift entries | [copper-rs-skills #19](https://github.com/copper-project/copper-rs-skills/issues/19) | Open |
-| The loop stalls at the log's section seals, and what `async-cl-io` does about it | [#1718](https://github.com/copper-project/copper-rs/issues/1718) | Open |
+| The loop stalls at the log's section seals, and what `async-cl-io` does about it | [#1718](https://github.com/copper-project/copper-rs/issues/1718) | Closed by [#1720](https://github.com/copper-project/copper-rs/pull/1720), in `63f44b2`: under `async-cl-io` the text log's writes and seals move to the writer thread too, so the loop no longer waits on a seal. The seal's whole-slab flush is unchanged, so CopperLists are still dropped while it holds the writer unless `copperlist_count` outlasts it |
 | Copper's clock drifts about 65 ppm against GStreamer's | not reported | |
 
 
@@ -1071,3 +1071,48 @@ of them.
   `net.git-fetch-with-cli = true` in Cargo's config.
 - **Upstream?** *Ours* (Cargo on this machine).
 - **Time lost:** 6 min.
+
+### 2026-11-30 · M1 · Copper's #1720 takes the seals off the loop; at count 8 lists are still lost while one holds the writer
+- **Symptom:** Copper's author answered #1718 with #1720, "Keep structured log rollover off
+  the control loop with async-cl-io", asked whether it helps, and merged it on 2026-11-27 as
+  `63f44b2`. Three 10-minute runs of this repository's example with `async-cl-io` on, back
+  to back, on the synthetic stream (CUDA, no viewer, the 120 Hz rate target, 32 MiB
+  sections):
+  - R1, Copper `cdfb08e`, `copperlist_count` 8, `pool_size` 10: 6 gaps of 100 ms or more
+    (108 to 138 ms, median 121 ms); 17,609 of about 17,610 frames; longest CopperList
+    104 ms, in the camera task; 2,764 of 69,713 lists missing (4.0 %) in 326 ranges, 667
+    with a frame, no keyframe; 11.9 GB in 46 slabs.
+  - R2, Copper `63f44b2`, the same settings: no gap of 100 ms or more (the longest 46 ms);
+    17,638 of about 17,638 frames; longest CopperList 23 ms; 2,043 of 70,434 lists missing
+    (2.9 %) in 223 ranges, 501 with a frame, and one of the 8 keyframes; 12.1 GB in 46
+    slabs.
+  - R3, Copper `63f44b2`, count 128, `pool_size` 130: no gap of 100 ms or more (the longest
+    42 ms); 17,648 of about 17,648 frames; longest CopperList 26 ms; all 70,789 lists and
+    all 8 keyframes in the log, and `fsck` passes; 12.4 GB in 47 slabs.
+  - The text log read back complete in all three, and in R2 and R3 the app reported no
+    dropped records at shutdown, where #1720 reports them.
+  - The CopperList seals held the writer for a median of 89, 63 and 55 ms, and for at most
+    542, 553 and 565 ms. Private memory peaked at 971, 971 and 1,018 MiB.
+- **Cause:** in R1 the loop still writes its own text log. One gap waited out a 101 ms
+  CopperList seal and then a 7 ms text-log seal. The other five match no seal, but the
+  camera task, which logs a line on every pass without a frame (#1684), took up to 104 ms
+  in R1, and at most 0.6 ms in R2 and R3. With #1720 the loop encodes its records into a
+  batch that the writer drains, and the writer seals the text log's sections too, so no
+  seal is left on the loop. The seal's whole-slab flush is unchanged, so at count 8 lists
+  are still lost while one holds the writer: in R2, 2,023 inside CopperList seals, 15
+  inside text-log seals, which now hold the writer too (up to 71 ms), and 5 elsewhere. At
+  128 the queue outlasted every seal. The seals held longer than on 2026-11-26, when the
+  median at count 8 was 40 ms, so count 8 lost more lists than it did then (1.7 %); same
+  machine, stream and settings, and the cause wasn't looked into.
+- **How it was measured:** as for the 2026-11-26 series, from outside the app, with two
+  additions. The whole text log was read back and its records counted: the camera source
+  logs a line on every pass without a frame, so those lines must equal the lists created
+  less the frames, and in all three runs they did, as did the record count and `fsck`'s.
+  And #1720 reports dropped records as an error from the final flush, which ends the app
+  with exit code 1; R2 and R3 exited with 0.
+- **Fix or workaround:** this repository moves to `63f44b2`. The example stays on inline
+  output; the README's "Running with `async-cl-io`" gives R3's settings.
+- **Upstream?** *Upstream*, in `cu29_unifiedlog`: the seal's whole-slab flush, which #1720
+  leaves as it was ("CopperList throughput and drops during sustained storage backpressure
+  are still covered by the existing output policy").
+- **Time lost:** none.
