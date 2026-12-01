@@ -16,8 +16,8 @@ crates, on a newer Copper.
 
 ## Status of what was reported upstream
 
-As of 2026-11-30. The entries below stand as they were written; this table says what became
-of them. This repository uses Copper `63f44b2`.
+As of 2026-12-01. The entries below stand as they were written; this table says what became
+of them. This repository uses Copper 1.4.0-rc.1 (`a852b4b`).
 
 | Entry | Reported as | State |
 |---|---|---|
@@ -32,10 +32,10 @@ of them. This repository uses Copper `63f44b2`.
 | Ctrl+C in the app's first seconds kills it before it closes its log | [#1682](https://github.com/copper-project/copper-rs/issues/1682) | Open |
 | The camera's start-up burst of old frames passes as live (`tov` is the pop time) | [#1683](https://github.com/copper-project/copper-rs/issues/1683) | Open |
 | The source's `debug!` line on every pass without a frame | [#1684](https://github.com/copper-project/copper-rs/issues/1684) | Open |
-| Each run takes 1 GB of disk: log slabs are not sparse on NTFS | [#1685](https://github.com/copper-project/copper-rs/issues/1685) | Fixed by [#1735](https://github.com/copper-project/copper-rs/pull/1735), after `63f44b2` |
-| `gen_cumsgs!` can't resolve the pose example's message path | [#1686](https://github.com/copper-project/copper-rs/issues/1686) | Open. [#1721](https://github.com/copper-project/copper-rs/pull/1721) was closed in favour of [#1732](https://github.com/copper-project/copper-rs/pull/1732), merged after `63f44b2` |
+| Each run takes 1 GB of disk: log slabs are not sparse on NTFS | [#1685](https://github.com/copper-project/copper-rs/issues/1685) | Fixed by [#1735](https://github.com/copper-project/copper-rs/pull/1735), confirmed on Windows with 1.4.0-rc.1: every slab is sparse and takes on disk only what has been written to it |
+| `gen_cumsgs!` can't resolve the pose example's message path | [#1686](https://github.com/copper-project/copper-rs/issues/1686) | Fixed by [#1732](https://github.com/copper-project/copper-rs/pull/1732) in 1.4.0-rc.1; the issue is still open. The issue's case builds on rc.1 and fails as reported on `63f44b2` |
 | `log-stats` per-edge bytes count memory, not log bytes | [#1687](https://github.com/copper-project/copper-rs/issues/1687) | Open |
-| A `CuArrayVec` payload needs a hint to derive `Decode`, and has no `len` | [#1688](https://github.com/copper-project/copper-rs/issues/1688) | Fixed by [#1722](https://github.com/copper-project/copper-rs/pull/1722), in `63f44b2` |
+| A `CuArrayVec` payload needs a hint to derive `Decode`, and has no `len` | [#1688](https://github.com/copper-project/copper-rs/issues/1688) | Fixed by [#1722](https://github.com/copper-project/copper-rs/pull/1722), in `63f44b2`; this repository dropped the hint with 1.4.0-rc.1 |
 | `cu-human-pose`: the silent CPU fallback, each frame logged twice, the viewer's memory | [#1689](https://github.com/copper-project/copper-rs/issues/1689) | Open |
 | The skill-drift entries | [copper-rs-skills #19](https://github.com/copper-project/copper-rs-skills/issues/19) | Open |
 | The loop stalls at the log's section seals, and what `async-cl-io` does about it | [#1718](https://github.com/copper-project/copper-rs/issues/1718) | Closed by [#1720](https://github.com/copper-project/copper-rs/pull/1720), in `63f44b2`: under `async-cl-io` the text log's writes and seals move to the writer thread too, so the loop no longer waits on a seal. The seal's whole-slab flush is unchanged, so CopperLists are still dropped while it holds the writer unless `copperlist_count` outlasts it |
@@ -1115,4 +1115,62 @@ of them. This repository uses Copper `63f44b2`.
 - **Upstream?** *Upstream*, in `cu29_unifiedlog`: the seal's whole-slab flush, which #1720
   leaves as it was ("CopperList throughput and drops during sustained storage backpressure
   are still covered by the existing output policy").
+- **Time lost:** none.
+
+### 2026-12-01 · M1 · Copper 1.4.0-rc.1 on Windows: no loop gap with `async-cl-io`, sparse slabs, #1732 and #1722 confirmed
+- **Symptom:** Copper's author offered to repeat the 2026-11-30 check on 1.4.0-rc.1
+  (`a852b4b`, the head of `release/1.4`, 21 commits after `63f44b2`) before tagging 1.4.0.
+  Four 10-minute runs of this repository's example on the synthetic stream (CUDA, no
+  viewer, the 120 Hz rate target, 32 MiB sections), the first two back to back:
+  - R4, Copper `63f44b2`, `async-cl-io`, `copperlist_count` 8, `pool_size` 10: no gap of
+    100 ms or more (the longest 49 ms); 17,616 of about 17,616 frames; longest CopperList
+    22 ms, in the detector; 2,962 of 70,592 lists missing (4.2 %) in 330 ranges, 713 with a
+    frame, and one of the 8 keyframes; 11.9 GB in 45 slabs; private memory 968 MiB at most.
+  - R5, rc.1, the same settings: no gap (the longest 66 ms); 17,656 of about 17,656 frames;
+    longest CopperList 23 ms, in the detector; 2,162 of 70,751 lists missing (3.1 %) in 233
+    ranges, 511 with a frame, no keyframe; 12.1 GB in 46 slabs; 971 MiB.
+  - R6, rc.1, count 128, `pool_size` 130: no gap (the longest 43 ms); 17,678 of about
+    17,678 frames; longest CopperList 21 ms, in the detector; all 71,241 lists and all 8
+    keyframes in the log, and `fsck` passes; 12.4 GB in 47 slabs; 1,017 MiB.
+  - R7, rc.1, inline output with the default count and pool: 81 gaps of 100 to 633 ms
+    (median 259 ms), 80 at CopperList seals and 1 at a text-log seal; 17,441 of about 17,675
+    frames; longest CopperList 86 ms, in the camera task; all 64,858 lists and 7 keyframes
+    in the log, and `fsck` passes; 12.3 GB in 47 slabs; 971 MiB.
+  - The text log read back complete in all four, and no run reported dropped records.
+  - The CopperList seals held the writer (in R7 the loop) for a median of 77, 47, 39 and
+    45 ms, and for at most 500, 533, 557 and 617 ms.
+  - Slabs: on `63f44b2` every slab took its full 256 MiB on disk as soon as it was made. On
+    rc.1 every slab's sparse flag is set (`fsutil sparse queryflag`). A minute into R5 the
+    slab being written was 256 MiB long and 106 MiB on disk, and the first slab stays
+    10 MiB short (the keyframe section's unused part). The 46 or 47 slabs of a 10-minute
+    run took 12.2 to 12.6 GB on disk, and the 3 of a 30-second run 0.6 GB.
+- **Cause:** nothing in rc.1 changes the seal: its whole-slab flush took as long as on
+  `63f44b2` in the same session (#1725 to #1727, which are about it, are still open). The
+  sparse slabs change what the log takes on disk, not the stalls. With inline output the
+  loop does the seals itself, hence R7's gaps; under `async-cl-io` with 128 lists the
+  writer takes them and the log stays complete.
+  In R5, R6 and R7, and in a 15-second run whose log fit in its first slab, closing the log
+  printed "Failed to trim closed log: The requested operation cannot be performed on a file
+  with a user-mapped section open. (os error 1224)" and left the last slab 256 MiB long. In
+  two 30-second runs and a 10-minute run the trim (#1734) worked: the last slab was 75 MiB
+  long and 64 MiB on disk. The likely cause is the drop order in `cu29_unifiedlog`:
+  `LogStream` declares `parent_logger` before `current_section`
+  (`core/cu29_unifiedlog/src/lib.rs:362-363`), so when a stream holds the last reference
+  to the logger, the logger closes and trims (`memmap.rs:347-394`) while that stream's
+  section is still mapped. Windows refuses to resize a mapped file. Which stream lets go
+  last depends on the shutdown, hence the failure in some runs only. The log still reads
+  back whole, and with sparse slabs the untrimmed slab takes only its written part on disk.
+- **How it was measured:** as for the 2026-11-30 check, plus each slab's length, size on
+  disk and sparse flag a minute into each run and after it closed. #1732: the issue's case
+  (the three message paths written `payloads::...`, with `payloads` imported in both
+  binaries) builds on rc.1; on `63f44b2` the log reader fails with "error[E0433]: cannot
+  find module or crate `payloads` in this scope", as reported. #1722: without the
+  `decode_context` hint the 40 tests pass, and R5's log reader decoded all 17,444 frames'
+  detections.
+- **Fix or workaround:** this repository moves to 1.4.0-rc.1, drops the `decode_context`
+  hint, and makes `async-cl-io` with `copperlist_count: 128` and `pool_size: 130` the
+  example's default (README, "Log output").
+- **Upstream?** *Upstream*, in `cu29_unifiedlog`: the seal's whole-slab flush, as before;
+  and the trim at close on Windows, which needs every view of the last slab gone first. Not
+  reported yet.
 - **Time lost:** none.

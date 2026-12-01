@@ -24,7 +24,8 @@ path = "src/logreader.rs"
 cuda = ["cu-skylock-detect/cuda"]
 
 [dependencies]
-cu29 = { workspace = true, features = ["log-level-debug", "textlogs"] }
+# `async-cl-io`: Copper writes the log on its own thread (the README's "Log output").
+cu29 = { workspace = true, features = ["async-cl-io", "log-level-debug", "textlogs"] }
 cu29-export = { workspace = true }
 cu-gstreamer = { workspace = true, features = ["gst"] }
 cu-sensor-payloads = { workspace = true }

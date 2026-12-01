@@ -26,7 +26,8 @@ use skylock_tracker::{rtsp, tasks};
 
 const CONFIG_PATH: &str = "copperconfig.ron";
 const LOG_PATH: &str = "logs/skylock.copper";
-/// NTFS allocates each slab file in full, so the slabs stay small (BREAKLOG.md).
+/// The log's slab size. Copper makes slabs sparse on NTFS, so a slab takes on disk only
+/// what has been written to it (BREAKLOG.md).
 const SLAB_SIZE: Option<usize> = Some(256 * 1024 * 1024);
 
 #[copper_runtime(config = "copperconfig.ron")]

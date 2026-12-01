@@ -45,8 +45,6 @@ impl Detection {
 
 /// One frame's detections, most confident first.
 #[derive(Debug, Clone, Default, Encode, Decode, Serialize, Deserialize, Reflect)]
-// `CuArrayVec` decodes only with the `()` context, so the derive must use it too.
-#[bincode(decode_context = "()")]
 #[reflect(opaque, from_reflect = false)]
 pub struct Detections {
     pub items: CuArrayVec<Detection, MAX_DETECTIONS>,

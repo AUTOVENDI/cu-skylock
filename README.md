@@ -51,15 +51,16 @@ Each crate's README says more.
 
 ## Depending on the crates
 
-The crates are pinned to one commit of Copper's master and are not on crates.io:
+The crates are pinned to Copper 1.4.0-rc.1 (`a852b4b`, the head of Copper's `release/1.4`
+branch) and are not on crates.io:
 
 ```toml
 [dependencies]
 cu-skylock-payloads = { git = "https://github.com/AUTOVENDI/cu-skylock", branch = "main" }
 cu-skylock-detect = { git = "https://github.com/AUTOVENDI/cu-skylock", branch = "main" }
 cu-skylock-tracker = { git = "https://github.com/AUTOVENDI/cu-skylock", branch = "main" }
-cu29 = { git = "https://github.com/copper-project/copper-rs", rev = "63f44b2a015225473cce23a7428221197d6b7924" }
-cu-sensor-payloads = { git = "https://github.com/copper-project/copper-rs", rev = "63f44b2a015225473cce23a7428221197d6b7924" }
+cu29 = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
+cu-sensor-payloads = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
 ```
 
 **Spell Copper exactly as above.** Cargo identifies a git dependency by its URL and `rev`
@@ -128,7 +129,8 @@ left open, and `fsck` then refuses that log.
 
 The pipeline in `copperconfig.ron` expects H.265 (`rtph265depay ! h265parse ! avdec_h265`);
 for an H.264 camera, use the `h264` elements. The app reads the config when it starts, so a
-change to a task's settings needs no rebuild; a change to the graph does.
+change to a task's settings needs no rebuild; a change to the graph or to
+`logging.copperlist_count` does.
 
 The camera source's `frame_mode` is `"fifo"`, Copper's default: every frame reaches the
 tracker, oldest first. `"newest"` hands over only the latest frame and drops the ones
@@ -150,8 +152,12 @@ for `rtsp://`.
 The console is separate from the log: with `GST_DEBUG` set, what GStreamer prints can
 name the camera. Read any output before you share it.
 
-Logs are large: about 12 GB per 10 minutes of camera, because each frame is logged twice,
-in 256 MiB slab files that NTFS allocates in full. Each run replaces the last run's log.
+Logs are large: about 12 GB per 10 minutes of camera, because each frame is logged twice.
+The log is cut into 256 MiB slab files. Since Copper 1.4.0-rc.1 they are sparse on NTFS, so a
+slab takes on disk only what has been written to it: the slab being written held 106 to
+170 MiB a minute into a run, a 10-minute run left about 12.4 GB on disk and a 30-second
+one 0.6 GB. Before, every slab took its full 256 MiB as soon as it was made. Each run replaces
+the last run's log.
 
 To read one, with the log reader that `cargo build -r -p skylock-tracker` builds:
 
@@ -161,39 +167,36 @@ To read one, with the log reader that `cargo build -r -p skylock-tracker` builds
 ../../target/release/skylock-tracker-logreader logs/skylock.copper fsck
 ```
 
-### Running with `async-cl-io`
+### Log output
 
-By default the loop writes the log itself, and on Windows it stalls while it seals a full
-section of the log, often for 100 ms or more (see [Known problems](#known-problems)).
-Copper's `async-cl-io` feature hands the log to a writer thread instead. To run the example
-that way:
+The example builds Copper with its `async-cl-io` feature, so Copper writes the log on its
+own thread, `cu-output`, instead of on the loop. Sealing a full section of the log stalls
+the thread that does it, here for up to about 0.6 s (see [Known problems](#known-problems)).
+With Copper's default inline output that thread is the loop: 81 gaps of 100 ms or more
+between frames in 10 minutes. With `async-cl-io` there were none.
 
-1. In `examples/skylock_tracker/Cargo.toml`, add `"async-cl-io"` to `cu29`'s features.
-2. In `copperconfig.ron`, add `copperlist_count: 128` to `logging`, and `"pool_size": 130`
-   to `gst_to_image`'s config.
-3. Rebuild. The count is read when the app is built, so the binary and the RON must agree.
+While a seal holds the writer, up to `logging.copperlist_count` CopperLists wait for it,
+and any more are left out of the log. The config sets the count to 128, which outlasted
+every seal (the longest held the writer for 557 ms; 128 lists are about a second at the
+loop's 120 Hz), and `gst_to_image`'s `pool_size` to 130, because a CopperList keeps its
+frame's buffer until it is reused. That costs about 46 MiB: the app peaked at 1,017 MiB
+of private memory, against 971 MiB with inline output.
 
-While a seal holds the writer, up to `copperlist_count` CopperLists wait for it, and any
-more are left out of the log. The seals held the writer for up to 565 ms here, and 128
-lists are about a second of the loop's 120 Hz. A CopperList keeps its frame's buffer until
-it is reused, so `pool_size` is the count plus 2. That costs memory: the app peaked at
-1,018 MiB of private memory, against 971 MiB with a count of 8.
+To go back to inline output, remove `"async-cl-io"` from `cu29`'s features in
+`examples/skylock_tracker/Cargo.toml`, remove `copperlist_count` and `pool_size` from
+`copperconfig.ron`, and rebuild. The count is compiled in: the app refuses to start if the
+binary and the RON disagree.
 
-Three 10-minute runs on 2026-11-30, on a synthetic 1080p 30 fps H.265 stream with CUDA and
-no viewer:
+Three 10-minute runs on Copper 1.4.0-rc.1 (`a852b4b`), 2026-12-01, on a synthetic 1080p
+30 fps H.265 stream with CUDA and no viewer:
 
-| | R1: count 8, Copper `cdfb08e` | R2: count 8, Copper `63f44b2` | R3: count 128, Copper `63f44b2` |
+| | `async-cl-io`, count 128 (the default) | `async-cl-io`, count 8 | Inline output |
 |---|---|---|---|
-| Gaps of 100 ms or more between frames | 6, of 108 to 138 ms | None; the longest 46 ms | None; the longest 42 ms |
-| Frames | 17,609 of about 17,610 | 17,638 of about 17,638 | 17,648 of about 17,648 |
-| Longest CopperList | 104 ms | 23 ms | 26 ms |
-| CopperLists missing from the log | 2,764 of 69,713 (4.0 %) | 2,043 of 70,434 (2.9 %), one keyframe among them | None of 70,789; `fsck` passes |
-| Text log | Complete | Complete; no record dropped | Complete; no record dropped |
-
-`63f44b2` has [#1720](https://github.com/copper-project/copper-rs/pull/1720), which gives
-the text log's writes and seals to the writer thread too; with it the loop had no gap of
-100 ms or more. It doesn't shorten a seal, so with a count of 8 lists are still lost while
-one holds the writer; 128 outlasted every seal.
+| Gaps of 100 ms or more between frames | None; the longest 43 ms | None; the longest 66 ms | 81, of 100 to 633 ms |
+| Frames | 17,678 of about 17,678 | 17,656 of about 17,656 | 17,441 of about 17,675 |
+| CopperLists missing from the log | None of 71,241; `fsck` passes | 2,162 of 70,751 (3.1 %) | None of 64,858; `fsck` passes |
+| Text log | Complete; no record dropped | Complete; no record dropped | Complete |
+| Private memory, peak | 1,017 MiB | 971 MiB | 971 MiB |
 
 ## Measured
 
@@ -214,6 +217,10 @@ came from; [BREAKLOG.md](BREAKLOG.md) has each measurement in full.
 | 10 minutes with `async-cl-io`, `copperlist_count` 8 | 6 gaps of 108 to 138 ms; 4.0 % of the CopperLists missing from the log | Synthetic stream, Copper `cdfb08e`, 2026-11-30 |
 | The same | No gap of 100 ms or more; 2.9 % of the CopperLists missing | Synthetic stream, Copper `63f44b2`, 2026-11-30 |
 | 10 minutes with `async-cl-io`, `copperlist_count` 128 | No gap of 100 ms or more; every CopperList in the log; private memory 1,018 MiB at most | Synthetic stream, Copper `63f44b2`, 2026-11-30 |
+| 10 minutes with `async-cl-io`, `copperlist_count` 8 | No gap of 100 ms or more; 4.2 % of the CopperLists missing; seals held the writer for up to 500 ms; every slab took 256 MiB on disk | Synthetic stream, Copper `63f44b2`, 2026-12-01 |
+| The same | No gap of 100 ms or more; 3.1 % of the CopperLists missing; seals held the writer for up to 533 ms; slabs sparse | Synthetic stream, Copper 1.4.0-rc.1 (`a852b4b`), 2026-12-01, straight after the run above |
+| 10 minutes with `async-cl-io`, `copperlist_count` 128, the example's default | No gap of 100 ms or more; every CopperList in the log; seals held the writer for up to 557 ms; private memory 1,017 MiB at most | Synthetic stream, Copper 1.4.0-rc.1 (`a852b4b`), 2026-12-01 |
+| 10 minutes with inline log output | 81 gaps of 100 to 633 ms, all at log seals; 17,441 of about 17,675 frames; every CopperList in the log | Synthetic stream, Copper 1.4.0-rc.1 (`a852b4b`), 2026-12-01 |
 | Detector on SKYLOCK's camera, CUDA | p50 12.5 to 13.3 ms, p95 14.5 to 21.5 ms a frame, over four runs | H.265 1080p 30 fps camera, `cd321a8`, 2026-11-23 |
 | Detector on the CPU | p50 200 ms, p95 211 ms a frame; the stream falls to about 5 fps | Synthetic stream, `cd321a8`, 2026-11-22 |
 | Live tracking, a person walking, hiding and leaving | 37 detection dropouts of 26 to 500 ms bridged; 9 losses, each about 1 s after the last detection, all re-acquired | Camera, `cd321a8`, 2026-11-23 |
@@ -225,7 +232,8 @@ In the two runs on `cdfb08e` the detector kept every COCO class, so that the tra
 the test stream's moving ball to follow; the committed config keeps people only. YOLOv8n
 sees that ball in a minority of frames, so those runs compare the two frame modes and say
 little about tracking quality. The camera rows come from the same code before it moved
-here; they haven't been repeated on `cdfb08e` or `63f44b2`.
+here; they haven't been repeated on a later commit, Copper 1.4.0-rc.1 (`a852b4b`)
+included.
 
 There is no camera-to-track latency figure: frames are stamped when the source pops them, so
 the time the camera took each one isn't known. There is no comparison with the Python
@@ -237,24 +245,26 @@ SKYLOCK yet.
   10 s cable pull the app ran on without frames. In a live test the stream also stopped
   twice mid-run with no error; the cause is unknown. Run with `GST_DEBUG=2` to see
   GStreamer's reason.
-- With Copper's default inline output, the loop stalls for 100 to 675 ms at the log's
-  section seals ([#1718](https://github.com/copper-project/copper-rs/issues/1718)):
-  sealing a section flushes the whole slab, and waits for the disk, on the loop thread
-  (seen on Windows). Under `async-cl-io` the writer thread seals the CopperLists'
-  sections, and since [#1720](https://github.com/copper-project/copper-rs/pull/1720),
-  which closed #1718 and is in `63f44b2`, the text log's too, so the loop no longer waits
-  on a seal. The seal itself is unchanged: while it holds the writer, CopperLists that
-  don't fit in `logging.copperlist_count` are dropped from the log, 2.9 % of them with a
-  count of 8 in the latest run and none with 128 (see
-  [Running with `async-cl-io`](#running-with-async-cl-io)). The example keeps the inline
-  output. BREAKLOG.md has the runs.
+- Sealing a section of the log flushes the whole slab and waits for the disk, for up to
+  about 0.6 s on this laptop ([#1718](https://github.com/copper-project/copper-rs/issues/1718)).
+  With Copper's default inline output the loop does that itself and stalls: 81 gaps of
+  100 ms or more in 10 minutes on Copper 1.4.0-rc.1 (`a852b4b`). The example therefore uses
+  `async-cl-io`, under which Copper's writer thread seals the CopperLists' sections and,
+  since [#1720](https://github.com/copper-project/copper-rs/pull/1720), the text log's,
+  so the loop doesn't wait on a seal. The seal itself is unchanged in 1.4.0-rc.1, and the
+  sparse slabs didn't shorten it: in back-to-back runs it held the writer for up to 533 ms
+  on rc.1 and 500 ms on `63f44b2`. While it does, CopperLists that don't fit in
+  `logging.copperlist_count` are left out of the log: 3.1 % of them with a count of 8, none
+  with the example's 128 (see [Log output](#log-output)). BREAKLOG.md has the runs.
 - A frame's `tov` is when the source pops it ([#1683](https://github.com/copper-project/copper-rs/issues/1683)). A camera's start-up burst
   of old frames is tracked as if it were live, with velocities that are too high, and
   frames that wait out a stall arrive bunched.
 - Each frame is logged twice, by the camera source and by `gst_to_image`.
 - Ctrl+C during start-up leaves the log open ([#1682](https://github.com/copper-project/copper-rs/issues/1682)).
-- On Windows each 256 MiB log slab takes its full size on disk at once
-  ([#1685](https://github.com/copper-project/copper-rs/issues/1685)).
+- On Windows, closing the log sometimes prints "Failed to trim closed log: ... (os error
+  1224)" and leaves the last slab at its full 256 MiB; it happened in 4 of 7 runs on
+  Copper 1.4.0-rc.1. The log still reads back whole, and the slab takes on disk only what
+  was written to it. BREAKLOG.md has the likely cause.
 
 ## The weights and their licence
 
