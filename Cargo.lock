@@ -1458,8 +1458,8 @@ dependencies = [
 
 [[package]]
 name = "cu-bincode"
-version = "2.3.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "2.2.0"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode-derive",
  "cu29-value-types",
@@ -1469,16 +1469,16 @@ dependencies = [
 
 [[package]]
 name = "cu-bincode-derive"
-version = "2.3.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "2.2.0"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "virtue",
 ]
 
 [[package]]
 name = "cu-consolemon"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "arboard",
  "cu-tuimon",
@@ -1489,13 +1489,13 @@ dependencies = [
 
 [[package]]
 name = "cu-fec"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 
 [[package]]
 name = "cu-gstreamer"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cfg_aliases",
  "circular-buffer",
@@ -1509,8 +1509,8 @@ dependencies = [
 
 [[package]]
 name = "cu-logmon"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu29",
  "cu29-build",
@@ -1520,8 +1520,8 @@ dependencies = [
 
 [[package]]
 name = "cu-sensor-payloads"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode",
  "cu29",
@@ -1566,8 +1566,8 @@ dependencies = [
 
 [[package]]
 name = "cu-tuimon"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cfg_aliases",
  "compact_str 0.10.0",
@@ -1587,8 +1587,8 @@ dependencies = [
 
 [[package]]
 name = "cu29"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "bevy_reflect_derive",
  "ctrlc",
@@ -1614,13 +1614,13 @@ dependencies = [
 
 [[package]]
 name = "cu29-build"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 
 [[package]]
 name = "cu29-clock"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "bevy_reflect",
  "cortex-m",
@@ -1632,8 +1632,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-derive"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "convert_case 0.12.0",
  "cu29-build",
@@ -1650,8 +1650,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-export"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "clap",
  "cu-bincode",
@@ -1666,8 +1666,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-intern-strs"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "anyhow",
  "cu-bincode",
@@ -1676,8 +1676,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-log"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode",
  "cu29-clock",
@@ -1690,8 +1690,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-log-derive"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu29-build",
  "cu29-intern-strs",
@@ -1704,8 +1704,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-log-runtime"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode",
  "cu29-build",
@@ -1720,8 +1720,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-logstream"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "atomic-waker",
  "blake3",
@@ -1742,8 +1742,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-reflect-derive"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1752,8 +1752,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-runtime"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "arrayvec",
  "bevy_reflect",
@@ -1793,8 +1793,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-soa-derive"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "quote",
  "syn 3.0.10",
@@ -1802,8 +1802,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-traits"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "bevy_reflect",
  "compact_str 0.10.0",
@@ -1816,8 +1816,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-unifiedlog"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode",
  "cu29-traits",
@@ -1829,8 +1829,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-units"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "bevy_reflect",
  "cu-bincode",
@@ -1842,8 +1842,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-value"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "cu-bincode",
  "cu29-clock",
@@ -1855,8 +1855,8 @@ dependencies = [
 
 [[package]]
 name = "cu29-value-types"
-version = "1.4.0-rc.1"
-source = "git+https://github.com/copper-project/copper-rs?rev=a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839#a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839"
+version = "1.5.0-dev"
+source = "git+https://github.com/copper-project/copper-rs?rev=51be8bfa666e4c31ccc404f52e2af4e8393b49bd#51be8bfa666e4c31ccc404f52e2af4e8393b49bd"
 dependencies = [
  "serde",
 ]

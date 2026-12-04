@@ -26,20 +26,21 @@ repository = "https://github.com/AUTOVENDI/cu-skylock"
 homepage = "https://www.whitehatdesignstudio.com"
 
 [workspace.dependencies]
-# Copper 1.4.0-rc.1, pinned to its commit on the release/1.4 branch. Every Copper crate
+# Copper's mmap-writeback-async-base branch (51be8bf, one commit on master 17d82b8), for a
+# local check of its section flush. Every Copper crate
 # here uses this exact `git` + `rev` spelling, and a crate that depends on ours must use it
 # too: Cargo treats two spellings as two sources, which makes two `CuMsg` types that don't
 # fit one CopperList.
-cu29 = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu29-build = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu29-export = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu-gstreamer = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu-sensor-payloads = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu-logmon = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
-cu-consolemon = { git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839" }
+cu29 = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu29-build = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu29-export = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu-gstreamer = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu-sensor-payloads = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu-logmon = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
+cu-consolemon = { git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd" }
 # Copper's own bincode (core/cu_bincode), named `bincode` because its derives emit
 # `::bincode::` paths. It must come from the same commit as cu29.
-bincode = { package = "cu-bincode", git = "https://github.com/copper-project/copper-rs", rev = "a852b4b83a28fbe3ed57c7f1fc20bbf7bcf77839", default-features = false, features = [
+bincode = { package = "cu-bincode", git = "https://github.com/copper-project/copper-rs", rev = "51be8bfa666e4c31ccc404f52e2af4e8393b49bd", default-features = false, features = [
   "derive",
   "alloc",
 ] }
